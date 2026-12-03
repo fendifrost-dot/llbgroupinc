@@ -19,6 +19,7 @@ export type Database = {
           bundle_product_id: string
           child_product_id: string
         }
+        ComputedFields: never
         Insert: {
           bundle_product_id: string
           child_product_id: string
@@ -70,6 +71,7 @@ export type Database = {
           trailer_url: string | null
           workbook_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -117,6 +119,7 @@ export type Database = {
           source_purchase: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -162,6 +165,7 @@ export type Database = {
           id: string
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -188,6 +192,7 @@ export type Database = {
           title: string
           video_path: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_path?: string | null
           course_id: string
@@ -240,6 +245,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -272,6 +278,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -290,6 +297,7 @@ export type Database = {
           module_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           module_id: string
@@ -331,6 +339,7 @@ export type Database = {
           stripe_session_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           created_at?: string
@@ -374,6 +383,25 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       catalog_courses: {
@@ -389,6 +417,7 @@ export type Database = {
           title: string | null
           trailer_url: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "courses_product_id_fkey"
@@ -415,6 +444,7 @@ export type Database = {
           summary: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           course_id?: string | null
           duration_seconds?: number | null
@@ -458,6 +488,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           price_cents?: number | null
@@ -488,10 +519,17 @@ export type Database = {
         Args: { p_product_id: string; p_user_id: string }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       user_id_for_email: { Args: { p_email: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -618,6 +656,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
