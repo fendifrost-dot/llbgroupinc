@@ -19,3 +19,7 @@ verify_jwt = false
 # Checks a one-time upload token itself.
 [functions.admin-media-upload]
 verify_jwt = false
+
+# The Stripe session id in the body is the buyer's receipt; no account needed.
+[functions.purchase-downloads]
+verify_jwt = false
