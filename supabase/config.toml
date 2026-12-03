@@ -16,6 +16,6 @@ verify_jwt = false
 [functions.get-media-url]
 verify_jwt = false
 
-# Verifies the caller's token and admin role itself.
+# Checks a one-time upload token itself.
 [functions.admin-media-upload]
 verify_jwt = false

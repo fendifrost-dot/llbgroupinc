@@ -1,13 +1,14 @@
 // admin-media-upload
 //
-// Lets a signed-in admin put course files into the private buckets without the
-// service role key ever leaving the backend. The caller asks for a bucket and an
-// object path; the function checks the admin role server-side and returns a
-// one-time signed upload URL. The bytes then go straight to storage with a PUT,
-// so file size is bounded by the bucket limit, not by this function.
+// Loads course files into the private buckets without the service role key
+// ever leaving the backend. The caller sends a one-time upload token (its
+// SHA-256 hash must be an unexpired row in media_upload_tokens) plus a bucket
+// and object path, and gets back a signed upload URL. The bytes then go
+// straight to storage with a PUT, so size is bounded by the bucket limit.
 //
-//   POST { bucket: "course-media", path: "c1/LLB_C1_M1_v1.mp4", upsert?: true }
-//   ->   { signedUrl, token, path }
+//   POST  x-upload-token: <token>
+//         { bucket: "course-media", path: "c1/LLB_C1_M1_v1.mp4", upsert?: true }
+//   ->    { signedUrl, token, path }
 //
 // Then: PUT <signedUrl> with the file as the body and its Content-Type.
 
@@ -16,34 +17,34 @@ import { corsHeaders, fail, json } from "../_shared/cors.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
 const BUCKETS = new Set(["course-media", "course-docs", "course-public"]);
 // Plain relative object keys only: no leading slash, no "..", no empty segments.
 const SAFE_PATH = /^(?!\/)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._\-/]{1,300}$/;
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const authHeader = req.headers.get("Authorization") ?? "";
-    if (!authHeader.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
-
-    const scoped = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false },
-    });
-    const { data: userData, error: userError } = await scoped.auth.getUser();
-    if (userError || !userData.user) return json({ error: "Unauthorized" }, 401);
+    const token = req.headers.get("x-upload-token") ?? "";
+    if (token.length < 32) return json({ error: "Unauthorized" }, 401);
 
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
-    const { data: isAdmin, error: roleError } = await admin.rpc("has_role", {
-      p_user_id: userData.user.id,
-      p_role: "admin",
-    });
-    if (roleError) return fail("admin-media-upload role", roleError);
-    if (!isAdmin) return json({ error: "Forbidden" }, 403);
+    const { data: row, error: tokenError } = await admin
+      .from("media_upload_tokens")
+      .select("expires_at")
+      .eq("token_sha256", await sha256Hex(token))
+      .maybeSingle();
+    if (tokenError) return fail("admin-media-upload token", tokenError);
+    if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+      return json({ error: "Unauthorized" }, 401);
+    }
 
     const { bucket, path, upsert } = await req.json();
     if (!BUCKETS.has(bucket)) return json({ error: "Unknown bucket" }, 400);
@@ -54,7 +55,7 @@ Deno.serve(async (req) => {
       .createSignedUploadUrl(path, { upsert: upsert === true });
     if (error || !data) return fail("admin-media-upload sign", error);
 
-    console.log(`[admin-media-upload] ${userData.user.email} -> ${bucket}/${path}`);
+    console.log(`[admin-media-upload] ${bucket}/${path}`);
     return json({ signedUrl: data.signedUrl, token: data.token, path: data.path });
   } catch (error) {
     return fail("admin-media-upload", error);
