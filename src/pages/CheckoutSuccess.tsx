@@ -56,13 +56,34 @@ const CheckoutSuccess = () => {
               </div>
             )}
 
-            {user && (
+            {user ? (
               <Button variant="hero" asChild>
                 <Link to="/learn">
                   Go to Your Programs
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
+            ) : (
+              <div>
+                <h2 className="font-serif text-2xl font-semibold text-foreground mb-4">
+                  Want an Account? (Optional)
+                </h2>
+                <p className="text-muted-foreground leading-relaxed mb-4">
+                  An account lets you watch your program inside the site and
+                  keep track of your progress. We sent an invitation to the
+                  email address you used at checkout, with the subject line
+                  "You have been invited". Open it and choose "Accept the
+                  invite" to set your password.
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-8">
+                  Prefer not to? You can skip it. Your downloads above are
+                  everything you purchased. Already have an account with that
+                  address? Sign in and your program is waiting in My Learning.
+                </p>
+                <Button variant="hero-outline" asChild>
+                  <Link to="/signin">Sign In</Link>
+                </Button>
+              </div>
             )}
 
             <p className="mt-12 pt-8 border-t border-border text-xs text-muted-foreground leading-relaxed">
