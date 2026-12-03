@@ -180,6 +180,25 @@ export type Database = {
         }
         Relationships: []
       }
+      media_upload_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          token_sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          token_sha256: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          token_sha256?: string
+        }
+        Relationships: []
+      }
       modules: {
         Row: {
           audio_path: string | null
@@ -383,25 +402,6 @@ export type Database = {
           },
         ]
       }
-      user_roles: {
-        Row: {
-          created_at: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       catalog_courses: {
@@ -519,17 +519,10 @@ export type Database = {
         Args: { p_product_id: string; p_user_id: string }
         Returns: boolean
       }
-      has_role: {
-        Args: {
-          p_role: Database["public"]["Enums"]["app_role"]
-          p_user_id: string
-        }
-        Returns: boolean
-      }
       user_id_for_email: { Args: { p_email: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -656,8 +649,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin"],
-    },
+    Enums: {},
   },
 } as const
