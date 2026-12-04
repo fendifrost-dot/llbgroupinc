@@ -253,9 +253,10 @@ path.
 
 ## Known gaps / deliberate omissions
 
-- **Refunds do not revoke entitlements.** `charge.refunded` marks the purchase
-  refunded; removing the entitlement row is a manual step. Automating it was
-  out of scope for v1.
+- **Refunds revoke access automatically.** A full refund (`charge.refunded`,
+  subscribed in sandbox and live) marks the purchase refunded, stops its
+  download links and removes the entitlements it granted. Partial refunds
+  change nothing.
 - **Lead export is manual** (`select * from public.leads`) — §9 puts email
   automation out of scope.
 - **Instructor bio needs Fendi's sign-off.** The About page names no

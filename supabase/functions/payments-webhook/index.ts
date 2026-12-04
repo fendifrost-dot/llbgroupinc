@@ -133,6 +133,57 @@ async function handleCompletedSession(session: CheckoutSession, env: StripeEnv) 
   console.log(`[payments-webhook] granted ${grants.length} entitlement(s) to ${userId} from ${session.id}`);
 }
 
+/**
+ * A full refund ends access: the purchase is marked refunded (which also stops
+ * purchase-downloads from issuing links) and the entitlements it granted are
+ * removed. Anything the buyer still holds through another paid purchase, such
+ * as a course bought on its own and again inside a bundle, is granted back.
+ * Partial refunds change nothing.
+ */
+// deno-lint-ignore no-explicit-any
+async function handleRefund(charge: Record<string, any>) {
+  if (!charge.payment_intent) return;
+  if (charge.refunded !== true) {
+    console.log(`[payments-webhook] partial refund on ${charge.payment_intent}; access unchanged`);
+    return;
+  }
+
+  const { data: refunded, error } = await admin
+    .from("purchases")
+    .update({ status: "refunded" })
+    .eq("stripe_payment_intent_id", charge.payment_intent as string)
+    .select("id, user_id");
+  if (error) throw error;
+
+  for (const purchase of refunded ?? []) {
+    const { error: revokeError } = await admin
+      .from("entitlements")
+      .delete()
+      .eq("source_purchase", purchase.id);
+    if (revokeError) throw revokeError;
+    if (!purchase.user_id) continue;
+
+    const { data: stillPaid, error: paidError } = await admin
+      .from("purchases")
+      .select("id, product_id")
+      .eq("user_id", purchase.user_id)
+      .eq("status", "paid");
+    if (paidError) throw paidError;
+    for (const other of stillPaid ?? []) {
+      if (!other.product_id) continue;
+      const grants = await productsToGrant(other.product_id as string);
+      const { error: regrantError } = await admin
+        .from("entitlements")
+        .upsert(
+          grants.map((id) => ({ user_id: purchase.user_id, product_id: id, source_purchase: other.id })),
+          { onConflict: "user_id,product_id", ignoreDuplicates: true },
+        );
+      if (regrantError) throw regrantError;
+    }
+    console.log(`[payments-webhook] refund: revoked access from purchase ${purchase.id}`);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
@@ -158,13 +209,7 @@ Deno.serve(async (req) => {
         await admin.from("purchases").update({ status: "failed" }).eq("stripe_session_id", object.id);
         break;
       case "charge.refunded":
-        // Only delivered if Lovable adds the event to the endpoint. Entitlement
-        // revocation on refund stays a manual step (docs/COURSE_PLATFORM_SETUP.md).
-        if (object.payment_intent) {
-          await admin.from("purchases")
-            .update({ status: "refunded" })
-            .eq("stripe_payment_intent_id", object.payment_intent as string);
-        }
+        await handleRefund(object);
         break;
       default:
         // Subscription and invoice events arrive for the membership product,
