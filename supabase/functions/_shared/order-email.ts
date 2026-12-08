@@ -15,7 +15,7 @@
 type AdminClient = {
   functions: {
     // deno-lint-ignore no-explicit-any
-    invoke: (name: string, options: { body: unknown }) => Promise<{ data: any; error: any }>;
+    invoke: (name: string, options: { body: Record<string, unknown> }) => Promise<{ data: any; error: any }>;
   };
 };
 

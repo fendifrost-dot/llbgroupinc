@@ -26,7 +26,8 @@ const SIGNED_URL_TTL_SECONDS = 6 * 60 * 60; // The page asks again on every load
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{20,}$/;
 const EBOOK_PATH = "course-docs/ebook/LLB_EBOOK_7_PRINCIPLES_v1.pdf";
 
-type Admin = ReturnType<typeof createClient>;
+// deno-lint-ignore no-explicit-any
+type Admin = ReturnType<typeof createClient<any, "public", any>>;
 type Item = { label: string; kind: "video" | "audio" | "pdf"; url: string };
 type Group = { title: string; items: Item[] };
 
