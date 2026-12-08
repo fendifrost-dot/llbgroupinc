@@ -7,13 +7,15 @@
 // environment's signing secret, then:
 //   checkout.session.completed / async_payment_succeeded (paid) ->
 //     resolve or provision the user -> record the purchase ->
-//     grant the entitlement, fanning a bundle out to its child products.
+//     grant the entitlement, fanning a bundle out to its child products ->
+//     email the buyer a link to the order's download page (_shared/order-email.ts).
 //
 // Idempotent on stripe_session_id: Stripe retries deliveries, and a duplicate
 // must never double-grant or error the delivery into a retry loop.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { isStripeEnv, type StripeEnv, verifyWebhook } from "../_shared/stripe.ts";
+import { sendOrderEmail } from "../_shared/order-email.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -48,15 +50,15 @@ async function resolveUser(email: string): Promise<string | null> {
 }
 
 /** The product row for a session: by id from metadata, else by lookup key. */
-async function resolveProduct(session: CheckoutSession): Promise<{ id: string } | null> {
+async function resolveProduct(session: CheckoutSession): Promise<{ id: string; title: string } | null> {
   const productId = session.metadata?.product_id;
   if (productId) {
-    const { data } = await admin.from("products").select("id").eq("id", productId).maybeSingle();
+    const { data } = await admin.from("products").select("id, title").eq("id", productId).maybeSingle();
     if (data) return data;
   }
   const lookupKey = session.metadata?.priceId;
   if (lookupKey) {
-    const { data } = await admin.from("products").select("id").eq("stripe_price_id", lookupKey).maybeSingle();
+    const { data } = await admin.from("products").select("id, title").eq("stripe_price_id", lookupKey).maybeSingle();
     if (data) return data;
   }
   return null;
@@ -131,6 +133,16 @@ async function handleCompletedSession(session: CheckoutSession, env: StripeEnv) 
   if (entitlementError) throw entitlementError;
 
   console.log(`[payments-webhook] granted ${grants.length} entitlement(s) to ${userId} from ${session.id}`);
+
+  // Last, and never fatal: the order is complete whether or not this sends.
+  if (email) {
+    await sendOrderEmail(admin, {
+      sessionId: session.id,
+      email,
+      name: session.customer_details?.name ?? null,
+      productTitle: product.title,
+    });
+  }
 }
 
 /**

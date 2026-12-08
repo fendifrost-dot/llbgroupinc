@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "media:upload": "node scripts/upload-media.mjs",
-    "media:verify": "node scripts/upload-media.mjs --verify-only"
+    "media:verify": "node scripts/upload-media.mjs --verify-only",
+    "support:resend-order": "node scripts/resend-order-email.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

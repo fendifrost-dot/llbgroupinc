@@ -270,3 +270,43 @@ path.
   swap them in there.
 - **`/privacy` and `/terms`** are linked from the footer but have no routes —
   pre-existing, not introduced here. Worth fixing before taking payments.
+
+---
+
+## Order email (download link)
+
+Every paid order emails the buyer a link to its download page,
+`<SITE_URL>/checkout/success?session_id=<Stripe session id>`. The page works
+without an account and issues fresh download links on every visit, so the
+email keeps working indefinitely.
+
+| Piece | Where |
+|---|---|
+| Builds and sends the email; never throws | `supabase/functions/_shared/order-email.ts` |
+| Called after access is granted | `supabase/functions/payments-webhook/index.ts` |
+| Support resend (service role only; emails only the address on the order) | `supabase/functions/resend-order-email/index.ts` |
+| Same, from a terminal | `npm run support:resend-order -- <buyer email or cs_... session id>` |
+
+Sending uses Lovable's built-in app email: the shared
+`send-transactional-email` function with the `order-downloads` template in
+`supabase/functions/_shared/transactional-email-templates/`. It needs a
+verified sender domain: `notify.livinglifebalancedllb.com`, added through
+**Lovable → Set up email domain**, plus the NS records Lovable shows, entered
+in Squarespace DNS for livinglifebalancedllb.com. Until the domain verifies,
+the webhook logs `[order-email] send failed` and the order completes normally.
+
+Template data: `productTitle`, `downloadUrl`, `buyerName` (may be empty).
+Copy for the `order-downloads` template:
+
+- Subject: `Your {productTitle} downloads`
+- Heading: `Thank you for your order`
+- Body: `Hi {buyerName},` (or `Hi,` when empty) / `Your purchase of
+  {productTitle} is ready. Open your download page to get everything you
+  bought.` / button `Open your downloads` -> `{downloadUrl}` / `The page works
+  without signing in. Bookmark it and come back any time to download again.
+  Please keep the link to yourself, since it is tied to your order.` / `If
+  this is your first order, we also sent a separate invitation to create an
+  account so you can watch inside the site. That part is optional.`
+- Sign-off: `The Living Life Balanced team`
+
+Lovable adds the unsubscribe footer itself; the template must not.

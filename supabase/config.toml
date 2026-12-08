@@ -23,3 +23,7 @@ verify_jwt = false
 # The Stripe session id in the body is the buyer's receipt; no account needed.
 [functions.purchase-downloads]
 verify_jwt = false
+
+# Checks for the service role key itself.
+[functions.resend-order-email]
+verify_jwt = false
