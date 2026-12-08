@@ -128,6 +128,22 @@ the build uses `VITE_SITE_URL` or falls back to the lovable.app origin. Set
 environment at the domain switch. Course `offers` appear in JSON-LD only while
 `PRICES_APPROVED` is true.
 
+## 0a. Order email and support (8 Dec 2026)
+
+- **Mike Watson case.** The buyer Alonzo spoke to is Micheal Watts
+  (micheal_watts21@yahoo.com). He paid $19.99 for the e-book on 27 Nov,
+  before the PDF was uploaded (3 Dec), so he got nothing. On 8 Dec he was
+  emailed his download page from fendifrost@gmail.com, with Alonzo
+  (awaheed108@gmail.com) copied. Do not email him again unless asked.
+- **No email ever carried a download link** until the order email below.
+  Buyers got only the Stripe receipt and, for new accounts, the Supabase
+  invitation (from no-reply@auth.lovable.cloud).
+- **Order email** is coded (`_shared/order-email.ts`, called by
+  `payments-webhook`; `resend-order-email` for support). It sends once Lovable's
+  app email is set up for `notify.livinglifebalancedllb.com` and the
+  `order-downloads` template exists. See `COURSE_PLATFORM_SETUP.md`, "Order
+  email". Until then it logs a failure and orders are unaffected.
+
 ## 1. What this project is, and isn't
 
 **It is the learn platform only**: course storefront, e-book, student
