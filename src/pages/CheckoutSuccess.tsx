@@ -88,7 +88,7 @@ const CheckoutSuccess = () => {
 
             <p className="mt-12 pt-8 border-t border-border text-xs text-muted-foreground leading-relaxed">
               A receipt has been sent by our payment processor. For questions
-              about your enrollment, reach us through livinglifebalancedllb.com/book.
+              about your enrollment, reach us through wearelivinglifebalanced.com/book.
             </p>
           </div>
         </div>

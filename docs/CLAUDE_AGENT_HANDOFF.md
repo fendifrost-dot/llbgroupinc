@@ -148,6 +148,21 @@ environment at the domain switch. Course `offers` appear in JSON-LD only while
   never does). Not yet seen end to end: a real paid checkout triggering it
   through `payments-webhook`.
 
+## 0b. Domains (17 Dec 2026)
+
+- **wearelivinglifebalanced.com** is the domain the business keeps (Ken).
+  Its DNS is in **Shawnie's** Squarespace account. www. serves Ken's Vercel
+  site; `notify.` is the verified email sender for order and sign-in emails.
+- **livinglifebalancedllb.com** is an older domain in **Ken's** Squarespace
+  account. The bare domain serves the same Vercel site, and
+  **learn.livinglifebalancedllb.com is still the learn site** (Lovable).
+- All links to the main site now point at www.wearelivinglifebalanced.com
+  (`src/content/site.ts`). The learn site itself has NOT moved:
+  `learn.wearelivinglifebalanced.com` has no DNS record. Moving it needs, in
+  this order: Shawnie adds Lovable's DNS records, Lovable verifies the domain,
+  then switch `SITE_URL`, the Supabase Auth redirect URLs and `VITE_SITE_URL`.
+  Switching first would break sign-in links and order-email download links.
+
 ## 1. What this project is, and isn't
 
 **It is the learn platform only**: course storefront, e-book, student
