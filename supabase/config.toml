@@ -13,7 +13,11 @@ project_id = "wqxmggowtlapqeaomdxg"
     verify_jwt = false
   [functions.payments-webhook]
     verify_jwt = false
+  [functions.preview-transactional-email]
+    verify_jwt = false
   [functions.purchase-downloads]
     verify_jwt = false
   [functions.resend-order-email]
+    verify_jwt = false
+  [functions.send-transactional-email]
     verify_jwt = false
