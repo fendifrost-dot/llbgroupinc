@@ -138,11 +138,15 @@ environment at the domain switch. Course `offers` appear in JSON-LD only while
 - **No email ever carried a download link** until the order email below.
   Buyers got only the Stripe receipt and, for new accounts, the Supabase
   invitation (from no-reply@auth.lovable.cloud).
-- **Order email** is coded (`_shared/order-email.ts`, called by
-  `payments-webhook`; `resend-order-email` for support). It sends once Lovable's
-  app email is set up for `notify.livinglifebalancedllb.com` and the
-  `order-downloads` template exists. See `COURSE_PLATFORM_SETUP.md`, "Order
-  email". Until then it logs a failure and orders are unaffected.
+- **Order email is live (17 Dec 2026).** Every paid order emails the buyer
+  their download page from `orders@notify.wearelivinglifebalanced.com`
+  (`_shared/order-email.ts` -> `send-transactional-email` ->
+  `transactional-email-templates/send-email.ts`). A test to
+  fendifrost@gmail.com arrived in the inbox. Resend for support:
+  `npm run support:resend-order -- <buyer email>`, or ask Lovable's agent to
+  call `resend-order-email` (it holds the service role key; this repo
+  never does). Not yet seen end to end: a real paid checkout triggering it
+  through `payments-webhook`.
 
 ## 1. What this project is, and isn't
 

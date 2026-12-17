@@ -287,13 +287,18 @@ email keeps working indefinitely.
 | Support resend (service role only; emails only the address on the order) | `supabase/functions/resend-order-email/index.ts` |
 | Same, from a terminal | `npm run support:resend-order -- <buyer email or cs_... session id>` |
 
-Sending uses Lovable's built-in app email: the shared
-`send-transactional-email` function with the `order-downloads` template in
-`supabase/functions/_shared/transactional-email-templates/`. It needs a
-verified sender domain: `notify.livinglifebalancedllb.com`, added through
-**Lovable → Set up email domain**, plus the NS records Lovable shows, entered
-in Squarespace DNS for livinglifebalancedllb.com. Until the domain verifies,
-the webhook logs `[order-email] send failed` and the order completes normally.
+Sending uses Lovable's managed app email, live since 17 Dec 2026:
+`send-transactional-email` (a service-role-only wrapper with a template
+allow-list) renders a template registered in
+`supabase/functions/_shared/transactional-email-templates/registry.ts` and
+sends it through `send-email.ts`. The sender is
+`Living Life Balanced <orders@notify.wearelivinglifebalanced.com>`; the
+domain `notify.wearelivinglifebalanced.com` was chosen by Ken and its DNS
+records were added in Squarespace by Shawnie. `order-downloads` is sent as
+an essential email: no unsubscribe footer, and an earlier unsubscribe does
+not stop it. Sign-in emails (invite, magic link, reset) also send from this
+domain through `auth-email-hook`. Delivery is visible in Lovable under
+More → Emails.
 
 Template data: `productTitle`, `downloadUrl`, `buyerName` (may be empty).
 Copy for the `order-downloads` template:
@@ -309,4 +314,5 @@ Copy for the `order-downloads` template:
   account so you can watch inside the site. That part is optional.`
 - Sign-off: `The Living Life Balanced team`
 
-Lovable adds the unsubscribe footer itself; the template must not.
+The template must not add its own footer. Lovable hosts any unsubscribe
+page itself; the site has none and needs none.

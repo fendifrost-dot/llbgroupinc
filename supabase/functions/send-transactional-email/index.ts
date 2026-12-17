@@ -22,6 +22,7 @@ import { corsHeaders, json } from "../_shared/cors.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 
 const ALLOWED_TEMPLATES = ["order-downloads"] as const;
+const ESSENTIAL_TEMPLATES = new Set<string>(["order-downloads"]);
 
 const BodySchema = z.object({
   templateName: z.enum(ALLOWED_TEMPLATES),
@@ -70,6 +71,10 @@ Deno.serve(async (req) => {
     const result = await sendTemplateEmail(templateName, recipientEmail, {
       templateData,
       idempotencyKey,
+      // The order email is the buyer's only emailed route to what they paid
+      // for, so it is a transactional record: no unsubscribe footer, and an
+      // earlier unsubscribe must not stop it.
+      essential: ESSENTIAL_TEMPLATES.has(templateName),
     });
     if (result.sent) return json({ sent: true });
     // Expected outcome, not a fault: the address bounced, complained or unsubscribed.
