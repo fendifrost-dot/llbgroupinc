@@ -72,7 +72,7 @@ export function PurchaseDownloads({ sessionId }: { sessionId: string }) {
       <p className="text-muted-foreground leading-relaxed">
         We could not load your downloads just now. Refresh this page in a
         minute. If they still do not appear, reach us through
-        livinglifebalancedllb.com/book and we will send them to you.
+        wearelivinglifebalanced.com/book and we will send them to you.
       </p>
     );
   }
