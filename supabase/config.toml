@@ -1,29 +1,19 @@
 project_id = "wqxmggowtlapqeaomdxg"
 
-# Every function checks its own caller: create-checkout and lead-magnet accept
-# signed-out visitors, get-media-url verifies the user's token itself, and
-# payments-webhook verifies Stripe's signature. Supabase's gateway JWT check
-# would reject the publishable-key and webhook calls, so it is off for all four.
-[functions.create-checkout]
-verify_jwt = false
-
-[functions.payments-webhook]
-verify_jwt = false
-
-[functions.lead-magnet]
-verify_jwt = false
-
-[functions.get-media-url]
-verify_jwt = false
-
-# Checks a one-time upload token itself.
-[functions.admin-media-upload]
-verify_jwt = false
-
-# The Stripe session id in the body is the buyer's receipt; no account needed.
-[functions.purchase-downloads]
-verify_jwt = false
-
-# Checks for the service role key itself.
-[functions.resend-order-email]
-verify_jwt = false
+[functions]
+  [functions.admin-media-upload]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.create-checkout]
+    verify_jwt = false
+  [functions.get-media-url]
+    verify_jwt = false
+  [functions.lead-magnet]
+    verify_jwt = false
+  [functions.payments-webhook]
+    verify_jwt = false
+  [functions.purchase-downloads]
+    verify_jwt = false
+  [functions.resend-order-email]
+    verify_jwt = false
