@@ -54,7 +54,7 @@ export const COURSES: CatalogEntry[] = [
   {
     slug: "balanced-living-blueprint",
     productSlug: "balanced-living-blueprint",
-    trailerSrc: "/media/trailers/LLB_C1_TRAILER_v4.mp4",
+    trailerSrc: "/media/trailers/LLB_C1_TRAILER_v5.mp4",
     type: "course",
     eyebrow: "Wellness Education",
     title: "Balanced Living Blueprint",
